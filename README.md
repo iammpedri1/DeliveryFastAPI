@@ -1,15 +1,25 @@
-# Forno & Folha
+# Forno & Folha — pedidos de pizza
 
-Site de uma pizzaria com cardápio, contas de cliente, pedidos e avisos sobre cada etapa da entrega. A API é feita com FastAPI e salva os dados em SQLite.
+Aplicação de delivery com API em FastAPI e interface web. O projeto organiza cardápio, contas de clientes, pedidos e notificações de andamento, usando SQLite para persistência.
 
-## O que dá para fazer
+## Funcionalidades
 
-- Ver o cardápio separado por categoria e escolher entre três tamanhos.
-- Entrar e criar uma conta em telas separadas.
-- Criar uma conta de cliente. O cadastro não cria um pedido.
-- Fazer pedidos e acompanhar seu próprio histórico. O carrinho é validado e salvo de uma vez.
-- Cancelar um pedido que ainda está pendente.
-- Receber avisos quando o restaurante atualizar o pedido.
-- Entrar como administrador para ajustar o cardápio e os status dos pedidos.
+- Navegação pelo cardápio por categoria e tamanho.
+- Cadastro e autenticação de clientes.
+- Criação de pedidos, histórico individual e cancelamento enquanto o pedido está pendente.
+- Atualização do status do pedido e avisos para o cliente.
+- Área administrativa para gerenciar cardápio e pedidos.
+- Validação de acesso aos pedidos e notificações de cada conta.
 
-O servidor calcula os preços e verifica quem pode ver cada pedido e notificação. Uma conta comum não pode abrir os dados de outra conta.
+## Tecnologias
+
+FastAPI, SQLAlchemy, SQLite, Alembic e interface web. As dependências Python estão listadas em `requirements.txt`; os testes usam pytest.
+
+## Estrutura
+
+- `backend/`: API e persistência.
+- `frontend/`: interface do cliente.
+- `ai-service/`: serviço auxiliar do projeto.
+- `compose.yaml`: configuração de desenvolvimento com Docker Compose, quando disponível na branch.
+
+Consulte os arquivos de configuração do ambiente antes de iniciar os serviços e mantenha segredos fora do Git.
