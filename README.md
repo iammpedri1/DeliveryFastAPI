@@ -1,8 +1,8 @@
 # Forno & Folha
 
-Site de delivery de pizza: cardápio, sacola e pedido pela página.
+[![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue.svg)](LICENSE)
 
-[![Licença MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+Site de delivery de pizza: cardápio, sacola e pedido pela página.
 
 ## Demonstração
 
@@ -16,12 +16,9 @@ Site de delivery de pizza: cardápio, sacola e pedido pela página.
 - Lista de pedidos da conta, com cancelamento enquanto pendente
 - Aviso ao cliente quando o pedido muda de etapa
 
-## Pré-requisitos
-
-- Git
-- Python 3 com `pip` e `venv` — o projeto não fixa uma versão mínima do Python nem das dependências; os pacotes estão listados em `requirements.txt`
-
 ## Como executar
+
+Precisa do Python 3 com `pip` e `venv`; as dependências são instaladas no bloco abaixo.
 
 ```bash
 git clone https://github.com/iammpedri1/DeliveryFastAPI.git
@@ -34,19 +31,9 @@ uvicorn main:app --reload
 
 Depois abra http://localhost:8000 no navegador.
 
-Para rodar localmente, nenhuma variável de ambiente é obrigatória. Se quiser ajustar a configuração, copie `.env.example` para `.env` e altere os valores de `APP_ENV`, `SECRET_KEY`, `ACCESS_TOKEN_EXPIRE_MINUTES`, `DATABASE_URL` e `CORS_ORIGINS`. Em produção, defina uma `SECRET_KEY` própria e longa.
-
 ## Uso
 
 Uma cliente fictícia, a Ana, coloca uma Margherita média na sacola, finaliza o pedido e o acompanha na página de pedidos da conta, onde pode cancelá-lo enquanto estiver pendente.
-
-## Verificação
-
-Para conferir o fluxo principal sem subir o site:
-
-```bash
-python scripts/check_api.py
-```
 
 ## Licença
 
