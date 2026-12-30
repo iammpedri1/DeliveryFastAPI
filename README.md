@@ -1,10 +1,8 @@
 # Forno & Folha
 
-[![Licença MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-
 Site de delivery de pizza: cardápio, sacola e pedido pela página.
 
-Status: projeto de estudo, para rodar localmente.
+[![Licença MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 ## Demonstração
 
@@ -16,7 +14,7 @@ Status: projeto de estudo, para rodar localmente.
 - Cadastro e login de cliente
 - Sacola e pedido com total calculado
 - Lista de pedidos da conta, com cancelamento enquanto pendente
-- Aviso ao cliente quando o status do pedido muda
+- Aviso ao cliente quando o pedido muda de etapa
 
 ## Pré-requisitos
 
@@ -40,7 +38,7 @@ Para rodar localmente, nenhuma variável de ambiente é obrigatória. Se quiser 
 
 ## Uso
 
-Abra o cardápio, adicione uma pizza à sacola — por exemplo, uma Margherita média —, crie uma conta e finalize o pedido. Ele aparece na página de pedidos da conta, onde pode ser acompanhado ou cancelado enquanto estiver pendente.
+Uma cliente fictícia, a Ana, coloca uma Margherita média na sacola, finaliza o pedido e o acompanha na página de pedidos da conta, onde pode cancelá-lo enquanto estiver pendente.
 
 ## Verificação
 
