@@ -2,7 +2,9 @@ const API = location.origin;
 const money = value => Number(value).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 let token = localStorage.getItem('delivery_token') || '';
-let cart = JSON.parse(localStorage.getItem('delivery_cart') || '[]');
+let cart = [];
+try { cart = JSON.parse(localStorage.getItem('delivery_cart') || '[]'); } catch { cart = []; }
+if (!Array.isArray(cart)) cart = [];
 let pizzas = [];
 let size = 'MEDIO';
 let toastTimer;
@@ -12,7 +14,10 @@ async function request(path, options = {}) {
   if (token) headers.Authorization = `Bearer ${token}`;
   const response = await fetch(API + path, { ...options, headers });
   const data = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(data?.detail || 'Não foi possível concluir. Tente novamente.');
+  if (!response.ok) {
+    const detail = Array.isArray(data?.detail) ? data.detail[0]?.msg : data?.detail;
+    throw new Error(detail || 'Não foi possível concluir. Tente novamente.');
+  }
   return data;
 }
 
@@ -184,6 +189,8 @@ async function initOrders() {
 async function checkout() {
   if (!token) { location.href = '/site/conta.html'; return; }
   if (!cart.length) { notify('Adicione uma pizza à sacola primeiro.'); return; }
+  const button = document.querySelector('#checkout');
+  button.disabled = true;
   try {
     await request('/pedidos/checkout', {
       method: 'POST',
@@ -192,7 +199,7 @@ async function checkout() {
     cart = [];
     localStorage.removeItem('delivery_cart');
     location.href = '/site/pedidos.html';
-  } catch (error) { notify(error.message); }
+  } catch (error) { notify(error.message); button.disabled = false; }
 }
 
 async function initNotifications() {
@@ -231,7 +238,7 @@ if (document.body.dataset.page === 'menu') {
   document.querySelectorAll('[data-size]').forEach(button => button.onclick = () => { size = button.dataset.size; document.querySelectorAll('[data-size]').forEach(item => item.classList.toggle('active', item === button)); });
   document.querySelector('#checkout').onclick = checkout;
   document.querySelector('#add-flavor').onclick = async () => {
-    try { await request('/admin/pizzas/', { method: 'POST', body: JSON.stringify({ sabor: document.querySelector('#new-flavor').value, preco_pequeno: Number(document.querySelector('#new-small').value), preco_medio: Number(document.querySelector('#new-medium').value), preco_grande: Number(document.querySelector('#new-large').value) }) }); location.reload(); }
+    try { await request('/admin/pizzas/', { method: 'POST', body: JSON.stringify({ sabor: document.querySelector('#new-flavor').value.trim(), preco_pequeno: Number(document.querySelector('#new-small').value), preco_medio: Number(document.querySelector('#new-medium').value), preco_grande: Number(document.querySelector('#new-large').value) }) }); location.reload(); }
     catch (error) { notify(error.message); }
   };
   initMenu();
