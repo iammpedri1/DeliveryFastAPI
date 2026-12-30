@@ -1,5 +1,6 @@
 """Business-flow checks on an isolated SQLite database, without network access."""
 import asyncio
+import secrets
 import sys
 from pathlib import Path
 
@@ -44,6 +45,7 @@ async def check_app_startup():
 
 
 def run():
+    senha_teste = secrets.token_urlsafe(18)  # senha fictícia gerada na hora, só para este teste local
     assert db is configured_engine  # Compatibility for existing `from database import db` imports.
     asyncio.run(check_app_startup())
     fresh_engine = create_engine("sqlite://")
@@ -66,18 +68,18 @@ def run():
     Base.metadata.create_all(engine)
     SessionTest = sessionmaker(bind=engine, autoflush=False, autocommit=False)
     with SessionTest() as session:
-        ana = signup(UsuarioCreate(nome="Ana Teste", email="ana@example.com", senha="SenhaTeste123"), session)
-        bia = signup(UsuarioCreate(nome="Bia Teste", email="bia@example.com", senha="SenhaTeste123"), session)
-        admin = signup(UsuarioCreate(nome="Admin Teste", email="admin@example.com", senha="SenhaTeste123"), session)
+        ana = signup(UsuarioCreate(nome="Ana Teste", email="ana@example.com", senha=senha_teste), session)
+        bia = signup(UsuarioCreate(nome="Bia Teste", email="bia@example.com", senha=senha_teste), session)
+        admin = signup(UsuarioCreate(nome="Admin Teste", email="admin@example.com", senha=senha_teste), session)
         assert session.scalar(select(Pedido)) is None  # Signup never creates an order.
         assert not ana.admin and not bia.admin and not admin.admin  # Public signup never grants admin access.
-        expect_http_error(409, signup, UsuarioCreate(nome="Ana duplicada", email="ana@example.com", senha="SenhaTeste123"), session)
-        expect_http_error(401, signin, LoginSchema(email="ana@example.com", senha="senha errada"), session)
-        token_ana = signin(LoginSchema(email="ana@example.com", senha="SenhaTeste123"), session).access_token
-        token_bia = signin(LoginSchema(email="bia@example.com", senha="SenhaTeste123"), session).access_token
+        expect_http_error(409, signup, UsuarioCreate(nome="Ana duplicada", email="ana@example.com", senha=senha_teste), session)
+        expect_http_error(401, signin, LoginSchema(email="ana@example.com", senha=senha_teste + "-errada"), session)
+        token_ana = signin(LoginSchema(email="ana@example.com", senha=senha_teste), session).access_token
+        token_bia = signin(LoginSchema(email="bia@example.com", senha=senha_teste), session).access_token
         admin.admin = True
         session.commit()
-        token_admin = signin(LoginSchema(email="admin@example.com", senha="SenhaTeste123"), session).access_token
+        token_admin = signin(LoginSchema(email="admin@example.com", senha=senha_teste), session).access_token
         expect_http_error(401, get_current_user, None, session)
         user_ana = get_current_user(HTTPAuthorizationCredentials(scheme="Bearer", credentials=token_ana), session)
         user_bia = get_current_user(HTTPAuthorizationCredentials(scheme="Bearer", credentials=token_bia), session)
@@ -152,7 +154,7 @@ def run():
         admin.ativo = False
         session.commit()
         expect_http_error(401, get_current_user, HTTPAuthorizationCredentials(scheme="Bearer", credentials=token_admin), session)
-        expect_http_error(403, signin, LoginSchema(email="admin@example.com", senha="SenhaTeste123"), session)
+        expect_http_error(403, signin, LoginSchema(email="admin@example.com", senha=senha_teste), session)
         expect_http_error(401, get_current_user, HTTPAuthorizationCredentials(scheme="Bearer", credentials="invalid-token"), session)
         assert session.scalar(select(Notificacao).where(Notificacao.usuario == ana.id)) is not None
 
