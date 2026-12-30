@@ -31,7 +31,7 @@ class Pedido(Base):
     notificacoes: Mapped[list["Notificacao"]] = relationship("Notificacao", back_populates="pedido_obj")
 
     def calcular_preco(self) -> float:
-        return sum(item.quantidade * item.preco_unitario for item in self.itens)
+        return round(sum(item.quantidade * item.preco_unitario for item in self.itens), 2)
 
 
 class Pizza(Base):
