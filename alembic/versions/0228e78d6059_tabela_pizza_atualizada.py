@@ -25,17 +25,19 @@ def upgrade() -> None:
     sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
     sa.Column('sabor', sa.String(), nullable=False),
     sa.Column('preco', sa.Float(), nullable=False),
-    sa.ForeignKeyConstraint(['sabor'], ['itens_pedido.sabor'], ),
+    sa.UniqueConstraint('sabor'),
     sa.PrimaryKeyConstraint('id')
     )
-    op.alter_column('itens_pedido', 'sabor',
-               existing_type=sa.VARCHAR(length=100),
-               nullable=False)
-    op.alter_column('usuarios', 'senha',
-               existing_type=sa.VARCHAR(length=100),
-               type_=sa.String(length=255),
-               existing_nullable=True)
-    op.create_unique_constraint(None, 'usuarios', ['email'])
+    with op.batch_alter_table('itens_pedido') as batch_op:
+        batch_op.alter_column('sabor',
+                   existing_type=sa.VARCHAR(length=100),
+                   nullable=False)
+    with op.batch_alter_table('usuarios') as batch_op:
+        batch_op.alter_column('senha',
+                   existing_type=sa.VARCHAR(length=100),
+                   type_=sa.String(length=255),
+                   existing_nullable=True)
+        batch_op.create_unique_constraint('uq_usuarios_email', ['email'])
     # ### end Alembic commands ###
 
 
@@ -45,13 +47,15 @@ def downgrade() -> None:
     # WARNING: constraint name is None; this directive will fail as
     # rendered.  Add a name, or use a naming convention; see
     # https://alembic.sqlalchemy.org/en/latest/naming.html
-    op.drop_constraint(None, 'usuarios', type_='unique')
-    op.alter_column('usuarios', 'senha',
-               existing_type=sa.String(length=255),
-               type_=sa.VARCHAR(length=100),
-               existing_nullable=True)
-    op.alter_column('itens_pedido', 'sabor',
-               existing_type=sa.VARCHAR(length=100),
-               nullable=True)
+    with op.batch_alter_table('usuarios') as batch_op:
+        batch_op.drop_constraint('uq_usuarios_email', type_='unique')
+        batch_op.alter_column('senha',
+                   existing_type=sa.String(length=255),
+                   type_=sa.VARCHAR(length=100),
+                   existing_nullable=True)
+    with op.batch_alter_table('itens_pedido') as batch_op:
+        batch_op.alter_column('sabor',
+                   existing_type=sa.VARCHAR(length=100),
+                   nullable=True)
     op.drop_table('pizzas')
     # ### end Alembic commands ###

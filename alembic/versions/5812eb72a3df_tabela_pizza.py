@@ -10,7 +10,6 @@ from typing import Sequence, Union
 
 from alembic import op
 import sqlalchemy as sa
-import sqlalchemy_utils
 
 
 revision: str = "5812eb72a3df"
@@ -33,7 +32,7 @@ def upgrade() -> None:
         batch_op.alter_column(
             "tamanho",
             existing_type=sa.VARCHAR(length=50),
-            type_=sqlalchemy_utils.types.choice.ChoiceType(ESCOLHAS_TAMANHO),
+            type_=sa.String(50),
             existing_nullable=True,
         )
 
@@ -41,7 +40,7 @@ def upgrade() -> None:
         batch_op.alter_column(
             "status",
             existing_type=sa.VARCHAR(length=50),
-            type_=sqlalchemy_utils.types.choice.ChoiceType(ESCOLHAS_STATUS),
+            type_=sa.String(50),
             existing_nullable=True,
         )
 
@@ -52,7 +51,7 @@ def downgrade() -> None:
     with op.batch_alter_table("pedidos", schema=None) as batch_op:
         batch_op.alter_column(
             "status",
-            existing_type=sqlalchemy_utils.types.choice.ChoiceType(ESCOLHAS_STATUS),
+            existing_type=sa.String(50),
             type_=sa.VARCHAR(length=50),
             existing_nullable=True,
         )
@@ -60,7 +59,7 @@ def downgrade() -> None:
     with op.batch_alter_table("itens_pedido", schema=None) as batch_op:
         batch_op.alter_column(
             "tamanho",
-            existing_type=sqlalchemy_utils.types.choice.ChoiceType(ESCOLHAS_TAMANHO),
+            existing_type=sa.String(50),
             type_=sa.VARCHAR(length=50),
             existing_nullable=True,
         )
