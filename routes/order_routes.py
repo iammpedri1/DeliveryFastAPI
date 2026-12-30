@@ -15,6 +15,13 @@ def buscar_pedido_acessivel(id_pedido: int, session: Session, usuario: Usuario):
     return session.scalar(stmt)
 
 
+def preco_do_tamanho(pizza: Pizza, tamanho: str) -> float:
+    preco = {"PEQUENO": pizza.preco_pequeno, "MEDIO": pizza.preco_medio, "GRANDE": pizza.preco_grande}[tamanho]
+    if preco is None:
+        raise HTTPException(status_code=409, detail="Preço desse tamanho não cadastrado")
+    return preco
+
+
 @order_router.post("/", response_model=PedidoResponse, status_code=status.HTTP_201_CREATED)
 def criar_pedido(session: DbSession, usuario: CurrentUser):
     pedido = Pedido(status="PENDENTE", usuario=usuario.id, preco=0)
@@ -37,7 +44,7 @@ def finalizar_compra(data: CheckoutCreate, session: DbSession, usuario: CurrentU
     pedido = Pedido(status="PENDENTE", usuario=usuario.id, preco=0)
     for dado in data.itens:
         pizza = pizzas[dado.sabor]
-        preco = {"PEQUENO": pizza.preco_pequeno, "MEDIO": pizza.preco_medio, "GRANDE": pizza.preco_grande}[dado.tamanho]
+        preco = preco_do_tamanho(pizza, dado.tamanho)
         pedido.itens.append(
             ItensPedido(
                 quantidade=dado.quantidade,
@@ -79,7 +86,7 @@ def adicionar_item_pedido(id_pedido: int, data: ItemPedidoCreate, session: DbSes
     pizza = session.scalar(select(Pizza).where(Pizza.sabor == data.sabor))
     if pizza is None:
         raise HTTPException(status_code=404, detail="Pizza não encontrada no cardápio")
-    preco = {"PEQUENO": pizza.preco_pequeno, "MEDIO": pizza.preco_medio, "GRANDE": pizza.preco_grande}[data.tamanho]
+    preco = preco_do_tamanho(pizza, data.tamanho)
     item = ItensPedido(
         quantidade=data.quantidade,
         sabor=pizza.sabor,
