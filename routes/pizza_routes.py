@@ -16,7 +16,7 @@ def listar_pizzas(session: DbSession):
 
 @admin_pizza_router.post("/", response_model=PizzaResponse, status_code=status.HTTP_201_CREATED)
 def criar_pizza(data: PizzaCreate, session: DbSession, usuario: AdminUser):
-    sabor = data.sabor.strip()
+    sabor = data.sabor
     if session.scalar(select(Pizza).where(Pizza.sabor == sabor)):
         raise HTTPException(status_code=409, detail="Pizza já cadastrada")
     pizza = Pizza(
@@ -37,8 +37,10 @@ def atualizar_pizza(id_pizza: int, data: PizzaUpdate, session: DbSession, usuari
     if pizza is None:
         raise HTTPException(status_code=404, detail="Pizza não encontrada")
     changes = data.model_dump(exclude_unset=True)
-    if "sabor" in changes:
-        changes["sabor"] = changes["sabor"].strip()
+    if "sabor" in changes and session.scalar(
+        select(Pizza).where(Pizza.sabor == changes["sabor"], Pizza.id != id_pizza)
+    ):
+        raise HTTPException(status_code=409, detail="Pizza já cadastrada")
     for field, value in changes.items():
         setattr(pizza, "preco" if field == "preco_medio" else field, value)
     session.commit()
