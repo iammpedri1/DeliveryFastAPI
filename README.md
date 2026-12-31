@@ -33,7 +33,7 @@ Depois abra http://localhost:8000 no navegador.
 
 ## Uso
 
-Uma cliente fictícia, a Ana, coloca uma Margherita média na sacola, finaliza o pedido e o acompanha na página de pedidos da conta, onde pode cancelá-lo enquanto estiver pendente.
+Pedido da Maria Silva: 1 pizza Margherita média, total de R$ 39,90. O pedido aparece na lista de pedidos da conta dela, ainda pendente.
 
 ## Licença
 
